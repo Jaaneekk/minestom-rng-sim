@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.gradleup.shadow' version '9.0.0-beta12'
+}
+
+group = 'dev.jaaneekk'
+version = '1.0.0'
+
+def minestomVersion = '2026.09.12-26.2'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation "net.minestom:minestom:${minestomVersion}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+application {
+    mainClass = 'dev.jaaneekk.rngsim.RngSimServer'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+jar {
+    manifest {
+        attributes 'Main-Class': application.mainClass.get()
+    }
+}
+
+shadowJar {
+    archiveClassifier.set('all')
+    mergeServiceFiles()
+}
+
+build {
+    dependsOn shadowJar
+}
